@@ -26,6 +26,11 @@
       "enabled": false,
       "type": "remote",
       "url": "https://REDACTED.invalid/mcp"
+    },
+    "metabase": {
+      "enabled": false,
+      "type": "remote",
+      "url": "https://REDACTED.invalid/api/metabase-mcp"
     }
   },
   "provider": {
