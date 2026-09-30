@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "planwright": {
-      "url": "https://planwright.taildd771.ts.net/mcp",
+      "url": "https://planwright.acklabs.dev/mcp",
       "exposure": "deferred"
     },
     "linear": {
@@ -17,7 +17,11 @@
       "exposure": "deferred"
     },
     "pganalyze": {
-      "url": "https://REDACTED.invalid/mcp",
+      "url": "https://app.pganalyze.com/mcp",
+      "exposure": "deferred"
+    },
+    "metabase": {
+      "url": "https://REDACTED.invalid/api/metabase-mcp",
       "exposure": "deferred"
     }
   }
