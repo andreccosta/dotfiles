@@ -1,5 +1,5 @@
 {
-  "$schema" : "https:\/\/schema.linearmouse.app\/0.11.1",
+  "$schema" : "https:\/\/schema.linearmouse.app\/0.13.0",
   "schemes" : [
     {
       "buttons" : {
@@ -45,6 +45,30 @@
       },
       "scrolling" : {
         "distance" : 3
+      }
+    },
+    {
+      "buttons" : {
+        "universalBackForward" : false
+      },
+      "if" : {
+        "device" : {
+          "category" : "mouse",
+          "productID" : "0xf819",
+          "productName" : "ProtoArc EM11 Pro",
+          "vendorID" : "0x3554"
+        }
+      },
+      "pointer" : {
+        "acceleration" : 0.08,
+        "disableAcceleration" : false,
+        "speed" : 0.36
+      },
+      "scrolling" : {
+        "distance": 3,
+        "reverse" : {
+          "vertical" : true
+        }
       }
     }
   ]
