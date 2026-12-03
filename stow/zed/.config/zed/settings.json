@@ -19,7 +19,7 @@
   },
   "icon_theme": "Material Icon Theme",
   "edit_predictions": {
-    "provider": "copilot",
+    "provider": "copilot"
   },
   "base_keymap": "VSCode",
   "theme": "Tokyo Night",
@@ -30,7 +30,7 @@
   "terminal": {
     "dock": "right",
     "font_family": "JetBrainsMono Nerd Font",
-    "font_size": 13,
+    "font_size": 13
   },
   "ensure_final_newline_on_save": true,
   "remove_trailing_whitespace_on_save": true,
@@ -42,11 +42,11 @@
     "enabled": true,
     "show_type_hints": true,
     "show_parameter_hints": true,
-    "show_other_hints": true,
+    "show_other_hints": true
   },
   "tab_bar": {
     "show_nav_history_buttons": false,
-    "show": true,
+    "show": true
   },
   "auto_install_extensions": {
     "docker-compose": true,
@@ -66,13 +66,15 @@
     "tokyo-night": true,
     "toml": true,
     "xml": true,
-    "zig": true,
+    "zig": true
   },
   "lsp": {
     "ruby-lsp": {
       "initialization_options": {
         "formatter": "standard",
-        "linters": ["standard"],
+        "linters": [
+          "standard"
+        ],
         "enabledFeatures": {
           "codeActions": true,
           "codeLens": true,
@@ -91,20 +93,22 @@
           "semanticHighlighting": true,
           "signatureHelp": true,
           "typeHierarchy": true,
-          "workspaceSymbol": true,
+          "workspaceSymbol": true
         },
         "featuresConfiguration": {
           "inlayHint": {
             "implicitHashValue": true,
-            "implicitRescue": true,
-          },
+            "implicitRescue": true
+          }
         },
         "indexing": {
-          "excludedPatterns": ["**/spec/**/*.rb"],
-          "excludedGems": [],
-        },
-      },
-    },
+          "excludedPatterns": [
+            "**/spec/**/*.rb"
+          ],
+          "excludedGems": []
+        }
+      }
+    }
   },
   "languages": {
     "Ruby": {
@@ -117,62 +121,62 @@
         "!sorbet",
         "!solargraph",
         "!rubocop",
-        "...",
-      ],
+        "..."
+      ]
     },
     "TypeScript": {
       "language_servers": [
         "!typescript-language-server",
         "!eslint",
         "vtsls",
-        "...",
-      ],
+        "..."
+      ]
     },
     "TSX": {
       "language_servers": [
         "!typescript-language-server",
         "!eslint",
         "vtsls",
-        "...",
-      ],
+        "..."
+      ]
     },
     "JavaScript": {
       "language_servers": [
         "!typescript-language-server",
         "!eslint",
         "vtsls",
-        "...",
-      ],
-    },
+        "..."
+      ]
+    }
   },
   "telemetry": {
     "diagnostics": false,
-    "metrics": false,
+    "metrics": false
   },
   "preview_tabs": {
-    "enabled": false,
+    "enabled": false
   },
   "agent": {
     "dock": "left",
     "tool_permissions": {
-      "default": "allow",
+      "default": "allow"
     },
     "inline_assistant_model": {
       "provider": "openai",
       "model": "gpt-5.4",
-      "effort": "xhigh",
+      "effort": "xhigh"
     },
     "default_model": {
       "provider": "openai",
       "model": "gpt-5.4",
-      "effort": "xhigh",
-    },
+      "effort": "xhigh"
+    }
   },
   "git": {
     "git_gutter": "tracked_files",
     "inline_blame": {
       "enabled": true,
-      "show_commit_summary": true,
-    },
-  },
+      "show_commit_summary": true
+    }
+  }
 }
