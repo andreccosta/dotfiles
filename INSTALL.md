@@ -198,6 +198,7 @@ git commit --allow-empty -m test && git log --show-signature -1
 ## Notes
 
 - `dot` is a repo-local bootstrap script. Run it from the root of this repository as `./dot ...`.
+- `.stowrc` disables tree folding, so Stow links individual files and creates real directories. Apps can then write untracked files next to them. Re-run `./dot install` after adding or removing files in a package.
 - Existing files in `$HOME` can conflict with Stow-managed symlinks. Move or back them up first if Stow reports a conflict.
 - `./dot macos` runs `brew bundle --file mac/Brewfile` and `mac/set_defaults.sh`.
 - macOS system setup is still separate from Stow-managed symlinks.
