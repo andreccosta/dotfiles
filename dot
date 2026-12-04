@@ -108,115 +108,84 @@ resolve_link_target() {
   esac
 }
 
-has_stow_ancestor() {
-  local path="$1"
-  local current
-  local resolved
-
-  current="$(dirname "$path")"
-  while [ "$current" != "$HOME" ] && [ "$current" != "/" ]; do
-    if [ -L "$current" ]; then
-      if ! resolved="$(resolve_link_target "$current")"; then
-        current="$(dirname "$current")"
-        continue
-      fi
-      case "$resolved" in
-        "$STOW_DIR"/*)
-          return 0
-          ;;
-      esac
-    fi
-    current="$(dirname "$current")"
-  done
-
-  return 1
-}
-
 reconcile_targets() {
-  local package
-  local src
-
-  is_generated_source() {
-    case "$(basename "$1")" in
-      node_modules|package-lock.json|pnpm-lock.yaml)
-        return 0
-        ;;
-    esac
-    return 1
-  }
+  local plan_dir
+  local plan
+  local line
 
   reconcile_target() {
-    local package="$1"
-    local src="$2"
-    local rel
-    local target
+    local kind="$1"
+    local rel="$2"
+    local target="$HOME/$rel"
     local resolved
-    local child
+    local package
+    local src=""
 
-    # Generated dependency trees are local state, not dotfiles.  In
-    # particular, pnpm's symlink graph must not be followed or modified.
-    if is_generated_source "$src"; then
-      return 0
-    fi
-
-    rel="${src#"$STOW_DIR/$package"/}"
-    target="$HOME/$rel"
-
-    if [ -L "$target" ]; then
-      resolved="$(resolve_link_target "$target")"
+    if [ -L "$target" ] && resolved="$(resolve_link_target "$target")"; then
       case "$resolved" in
         "$STOW_DIR"/*)
-          # Stow 2.3 ignores absolute links, even when they point into its
-          # own tree. Let restow recreate these managed links relatively.
-          case "$(readlink "$target")" in
-            /*)
+          # Stow ignores absolute links, even into its own tree.  A folded
+          # directory link would expose repository files as targets below it.
+          # Both are recreated by restow.
+          case "$kind:$(readlink "$target")" in
+            dir:*|file:/*)
               echo "> rm $target"
               rm -f "$target"
               ;;
           esac
           return 0
           ;;
-        "$DOTFILES_DIR"/*)
-          echo "> rm $target"
-          rm -f "$target"
-          return 0
-          ;;
       esac
     fi
 
-    if has_stow_ancestor "$target"; then
+    if [ "$kind" = dir ]; then
+      if [ ! -d "$target" ] && { [ -e "$target" ] || [ -L "$target" ]; }; then
+        backup_path "$target"
+      fi
       return 0
     fi
 
-    if [ -f "$target" ] && [ -f "$src" ] && cmp -s "$src" "$target"; then
+    if [ ! -e "$target" ] && [ ! -L "$target" ]; then
+      return 0
+    fi
+
+    for package in "${PACKAGES[@]}"; do
+      if [ -e "$STOW_DIR/$package/$rel" ]; then
+        src="$STOW_DIR/$package/$rel"
+        break
+      fi
+    done
+
+    if [ -n "$src" ] && [ -f "$target" ] && cmp -s "$src" "$target"; then
       echo "> rm $target"
       rm -f "$target"
-      return 0
-    fi
-
-    if [ -e "$target" ] && ! { [ -d "$src" ] && [ -d "$target" ]; }; then
+    else
       backup_path "$target"
-      return 0
-    fi
-
-    if [ -d "$src" ] && [ ! -e "$target" ]; then
-      return 0
-    fi
-
-    # Never recurse through directory symlinks.  Apart from being unsafe,
-    # dependency managers commonly create cyclic symlink graphs.
-    if [ -d "$src" ] && [ ! -L "$src" ]; then
-      while IFS= read -r child; do
-        reconcile_target "$package" "$child"
-      done < <(find "$src" -mindepth 1 -maxdepth 1)
     fi
   }
 
-  for package in "$@"; do
-    while IFS= read -r src; do
-      reconcile_target "$package" "$src"
-    done < <(find "$STOW_DIR/$package" -mindepth 1 -maxdepth 1)
-  done
+  # Stowing into an empty directory lists exactly what Stow would link,
+  # with its package, global and built-in ignore lists applied.  Without
+  # folding, every directory is listed separately from its files.
+  plan_dir="$(mktemp -d)"
+  if ! plan="$(stow -n -v -S --no-folding -d "$STOW_DIR" -t "$plan_dir" "$@" 2>&1)"; then
+    rmdir "$plan_dir"
+    printf '%s\n' "$plan" >&2
+    exit 1
+  fi
+  rmdir "$plan_dir"
+
+  while IFS= read -r line; do
+    case "$line" in
+      "MKDIR: "*)
+        reconcile_target dir "${line#MKDIR: }"
+        ;;
+      "LINK: "*)
+        line="${line#LINK: }"
+        reconcile_target file "${line%% => *}"
+        ;;
+    esac
+  done <<<"$plan"
 }
 
 run_stow() {
