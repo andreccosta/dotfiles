@@ -68,18 +68,12 @@ EOF
   esac
 }
 
-package_args() {
-  {
-    base_packages
-    os_packages
-  } | awk 'NF'
-}
-
 selected_packages() {
   if [ "$#" -gt 0 ]; then
     printf '%s\n' "$@"
   else
-    package_args
+    base_packages
+    os_packages
   fi
 }
 
@@ -139,7 +133,6 @@ has_stow_ancestor() {
 }
 
 reconcile_targets() {
-  local packages="$1"
   local package
   local src
 
@@ -219,15 +212,11 @@ reconcile_targets() {
     fi
   }
 
-  while IFS= read -r package; do
-    [ -n "$package" ] || continue
-
+  for package in "$@"; do
     while IFS= read -r src; do
       reconcile_target "$package" "$src"
     done < <(find "$STOW_DIR/$package" -mindepth 1 -maxdepth 1)
-  done <<EOF
-$packages
-EOF
+  done
 }
 
 run_stow() {
@@ -235,12 +224,12 @@ run_stow() {
   shift
   local requested_packages=()
   local stow_options=()
-  local packages=()
   local stow_command=()
-  local package_list
   local package
-  local skip_reconcile=0
   require_command stow
+
+  PACKAGES=()
+  SIMULATE=0
 
   while [ "$#" -gt 0 ]; do
     case "$1" in
@@ -251,7 +240,7 @@ run_stow() {
         ;;
       -n|--no|--simulate)
         stow_options+=("$1")
-        skip_reconcile=1
+        SIMULATE=1
         ;;
       -*=*)
         stow_options+=("$1")
@@ -271,35 +260,24 @@ run_stow() {
   # Stow reads .stowrc from the working directory.
   cd "$DOTFILES_DIR"
 
-  if [ ${#requested_packages[@]} -gt 0 ]; then
-    package_list="$(selected_packages "${requested_packages[@]}")"
-  else
-    package_list="$(selected_packages)"
-  fi
-
   while IFS= read -r package; do
     [ -n "$package" ] || continue
     if [ ! -d "$STOW_DIR/$package" ]; then
       echo "error: unknown package: $package" >&2
       exit 1
     fi
-    packages+=("$package")
-  done <<EOF
-$package_list
-EOF
+    PACKAGES+=("$package")
+  done < <(selected_packages ${requested_packages[@]+"${requested_packages[@]}"})
 
-  RUN_STOW_PACKAGE_LIST="$package_list"
-  RUN_STOW_SKIP_RECONCILE="$skip_reconcile"
-
-  if [ "$skip_reconcile" -eq 0 ]; then
-    reconcile_targets "$package_list"
+  if [ "$SIMULATE" -eq 0 ]; then
+    reconcile_targets "${PACKAGES[@]}"
   fi
 
   stow_command=(stow "$mode")
   if [ ${#stow_options[@]} -gt 0 ]; then
     stow_command+=("${stow_options[@]}")
   fi
-  stow_command+=(-d "$STOW_DIR" -t "$HOME" "${packages[@]}")
+  stow_command+=(-d "$STOW_DIR" -t "$HOME" "${PACKAGES[@]}")
 
   echo "> ${stow_command[*]}"
   "${stow_command[@]}"
@@ -309,11 +287,9 @@ package_list_contains() {
   local needle="$1"
   local package
 
-  while IFS= read -r package; do
+  for package in "${PACKAGES[@]}"; do
     [ "$package" = "$needle" ] && return 0
-  done <<EOF
-$RUN_STOW_PACKAGE_LIST
-EOF
+  done
 
   return 1
 }
@@ -463,22 +439,26 @@ EOF
 run_install() {
   run_stow -R "$@"
 
-  if [ "${RUN_STOW_SKIP_RECONCILE:-0}" -eq 0 ] && package_list_contains agents; then
+  if [ "$SIMULATE" -eq 1 ]; then
+    return 0
+  fi
+
+  if package_list_contains agents; then
     sync_claude_skills
   fi
 
-  if [ "${RUN_STOW_SKIP_RECONCILE:-0}" -eq 0 ] && package_list_contains home; then
+  if package_list_contains home; then
     check_git_signing
     if command_exists bat; then
       run_install_step bat cache --build
     fi
   fi
 
-  if [ "${RUN_STOW_SKIP_RECONCILE:-0}" -eq 0 ] && package_list_contains herdr; then
+  if package_list_contains herdr; then
     link_herdr_worktrunk_plugin
   fi
 
-  if [ "${RUN_STOW_SKIP_RECONCILE:-0}" -eq 0 ] && package_list_contains pi; then
+  if package_list_contains pi; then
     cat <<EOF
 
 Note: the pi package includes a package.json for local extensions.
