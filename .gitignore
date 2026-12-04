@@ -24,9 +24,6 @@ node_modules
 package-lock.json
 pnpm-lock.yaml
 
-# tmux tpm
-*/**/tmux/plugins/*
-
 # local configuration and credentials
 .env
 .env.*
