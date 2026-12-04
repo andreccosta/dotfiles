@@ -21,25 +21,10 @@
         "type": "remote",
         "url": "https://mcp.sentry.dev/mcp"
       },
-      "grafana": {
-        "disabled": true,
-        "type": "remote",
-        "url": "https://REDACTED.invalid/mcp",
-        "oauth": {
-          "client_id": "opencode",
-          "redirect_uri": "http://127.0.0.1:19876/mcp/oauth/callback",
-          "scope": "mcp:grafana offline_access"
-        }
-      },
       "pganalyze": {
         "disabled": true,
         "type": "remote",
         "url": "https://app.pganalyze.com/mcp"
-      },
-      "metabase": {
-        "disabled": true,
-        "type": "remote",
-        "url": "https://REDACTED.invalid/api/metabase-mcp"
       }
     }
   },
