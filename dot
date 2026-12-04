@@ -427,11 +427,11 @@ run_install() {
     link_herdr_worktrunk_plugin
   fi
 
-  if package_list_contains pi; then
+  if package_list_contains pi && [ ! -d "$HOME/.pi/agent/node_modules" ]; then
     cat <<EOF
 
-Note: the pi package includes a package.json for local extensions.
-If dependencies are missing, install them in \$HOME/.pi/agent.
+Note: Pi extension dependencies are not installed.
+Install them in \$HOME/.pi/agent.
 EOF
   fi
 }
